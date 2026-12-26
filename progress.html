@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest KSSM - Progress Dashboard</title>
+<style>
+  /* Default: Dark Cyberpunk Theme (synced with Learn, Play, Practice) */
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-hover: #182342;
+    --header-bg: linear-gradient(135deg, #101935 0%, #172554 100%);
+    --input-bg: #0b1224;
+    --border: #243255;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --accent-text: #07111f;
+    --success: #22c55e;
+    --success-text: #86efac;
+    --gold: #facc15;
+    --gold-bg: rgba(250, 204, 21, 0.12);
+    --danger: #ef4444;
+    --danger-text: #fca5a5;
+  }
+
+  /* Light Mode Override (synced via cq-theme) */
+  body.light {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-hover: #f8fafc;
+    --header-bg: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+    --input-bg: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-text: #ffffff;
+    --success: #16a34a;
+    --success-text: #15803d;
+    --gold: #d97706;
+    --gold-bg: rgba(217, 119, 6, 0.1);
+    --danger: #dc2626;
+    --danger-text: #b91c1c;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--header-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn-mode, .btn-reset {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-mode:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-reset:hover { border-color: var(--danger); color: var(--danger-text); }
+
+  /* BENTO GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .kpi-value.xp { color: var(--gold); }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-value.ok { color: var(--success-text); }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--input-bg);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    transition: width 0.35s ease;
+  }
+
+  /* Middle Bento Row: Score Breakdown + Google Sheets Chart */
+  .mid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .panel-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Quiz Bar Rows */
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 8px;
+  }
+
+  .bar-head span:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: var(--input-bg);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .bar-fill.gold { background: var(--gold); }
+  .bar-fill.ok { background: var(--success); }
+  .bar-fill.low { background: var(--danger); }
+
+  /* Google Sheets Embed Box */
+  .sheet-wrap {
+    flex: 1;
+    min-height: 220px;
+    background: var(--input-bg);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .sheet-wrap iframe {
+    width: 100%;
+    height: 260px;
+    border: 0;
+    display: block;
+  }
+
+  /* Badge Shelf */
+  .badge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .badge-card {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    opacity: 0.55;
+    transition: all 0.2s ease;
+  }
+
+  .badge-card.unlocked {
+    opacity: 1;
+    background: var(--gold-bg);
+    border-color: var(--gold);
+  }
+
+  .badge-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .badge-card.unlocked .badge-icon {
+    border-color: var(--gold);
+  }
+
+  .badge-info strong {
+    display: block;
+    font-size: 13.5px;
+  }
+
+  .badge-info span {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .badge-state {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 2px;
+    display: block;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mid-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 520px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="header">
+      <div>
+        <div class="eyebrow">CodeQuest KSSM • Progress Dashboard</div>
+        <h1>Your Learning Journey</h1>
+        <p class="subtitle">Track your XP, Bab 1 sub-topics completed, quiz scores, and unlocked badges.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-mode" id="mode-btn" onclick="toggleMode()">☀️ Light Mode</button>
+        <button class="btn-reset" onclick="resetProgress()">Reset Demo Data</button>
+      </div>
+    </div>
+
+    <!-- Top KPI Bento Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total XP Earned</div>
+        <div class="kpi-value xp" id="kpi-xp">0 XP</div>
+        <div class="kpi-sub" id="kpi-rank">Rank: Rookie Coder</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Learn Progress</div>
+        <div class="kpi-value accent" id="kpi-learn">0 / 4</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-learn"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Quizzes Passed</div>
+        <div class="kpi-value ok" id="kpi-quiz">0 / 4</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-quiz"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Badges Unlocked</div>
+        <div class="kpi-value" id="kpi-badges">0 / 4</div>
+        <div class="kpi-sub" id="kpi-avg">Avg Quiz Score: —</div>
+      </div>
+    </div>
+
+    <!-- Middle Bento Row: Score Breakdown + Google Sheets Chart -->
+    <div class="mid-grid">
+      <div class="panel-card">
+        <h2 class="panel-title">Quiz Score Breakdown</h2>
+        <div id="score-bars" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-title">Live Class Chart (Google Sheets)</h2>
+        <div class="sheet-wrap" id="sheet-wrap">
+          <div>
+            <strong>Embed your published Google Sheets chart here</strong><br />
+            Paste your Google Sheets chart embed URL into <code>SHEET_CHART_URL</code> inside the <code>&lt;script&gt;</code> tag.<br /><br />
+            <span style="font-size:12px;">In Google Sheets: click the chart → <strong>⋮</strong> → <strong>Publish chart</strong> → <strong>Embed</strong> → copy the <code>src="..."</code> URL.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bento Row: Badge Shelf -->
+    <div class="panel-card">
+      <h2 class="panel-title">Badge Shelf</h2>
+      <div class="badge-grid" id="badge-grid"></div>
+    </div>
+  </div>
+
+<script>
+  /* =====================================================================
+     CONFIGURATION — matched with Learn (1.1–1.4) & Practice (q01–q04)
+     ===================================================================== */
+  const SHEET_CHART_URL = ""; // Paste published Google Sheets chart URL here
+
+  const LEARN_ITEMS = [
+    { id: "1.1", name: "1.1 Strategi Penyelesaian Masalah", xp: 100 },
+    { id: "1.2", name: "1.2 Algoritma", xp: 150 },
+    { id: "1.3", name: "1.3 Pemboleh Ubah & Pemalar", xp: 200 },
+    { id: "1.4", name: "1.4 Struktur Kawalan", xp: 350 }
+  ];
+
+  const QUIZZES = [
+    { id: "q01", title: "1.1 Strategi Penyelesaian Masalah: Basics Quiz", xp: 100 },
+    { id: "q02", title: "1.2 Algoritma: Flowchart & Pseudocode Quiz", xp: 100 },
+    { id: "q03", title: "1.3 Pemboleh Ubah & Pemalar: Logic Drill", xp: 150 },
+    { id: "q04", title: "1.4 Struktur Kawalan: Mission 03 Check", xp: 200 }
+  ];
+
+  // Dark / Light Mode Sync (shared cq-theme key)
+  function applyMode(isLight) {
+    document.body.classList.toggle("light", isLight);
+    document.getElementById("mode-btn").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  function toggleMode() {
+    const isLight = !document.body.classList.contains("light");
+    applyMode(isLight);
+    try { localStorage.setItem("cq-theme", isLight ? "light" : "dark"); } catch (e) {}
+  }
+
+  try { applyMode(localStorage.getItem("cq-theme") === "light"); } catch (e) { applyMode(false); }
+
+  function getStoredData() {
+    let learnDone = [];
+    let scores = {};
+    try { learnDone = JSON.parse(localStorage.getItem("cq-learn-done") || "[]"); } catch (e) {}
+    try { scores = JSON.parse(localStorage.getItem("cq-practice-scores") || "{}"); } catch (e) {}
+    return { learnDone, scores };
+  }
+
+  function getRank(xp) {
+    if (xp >= 1000) return "Rank: Cyber Architect";
+    if (xp >= 600) return "Rank: Loop Master";
+    if (xp >= 300) return "Rank: Script Apprentice";
+    return "Rank: Rookie Coder";
+  }
+
+  function renderDashboard() {
+    const { learnDone, scores } = getStoredData();
+
+    // Calculate XP & counts
+    const completedLearn = LEARN_ITEMS.filter(i => learnDone.includes(i.id));
+    const learnXP = completedLearn.reduce((sum, i) => sum + i.xp, 0);
+
+    const attemptedQuizzes = QUIZZES.filter(q => typeof scores[q.id] === "number");
+    const passedQuizzes = QUIZZES.filter(q => typeof scores[q.id] === "number" && scores[q.id] >= 60);
+    const quizXP = passedQuizzes.reduce((sum, q) => sum + q.xp, 0);
+    const totalXP = learnXP + quizXP;
+
+    // Average score
+    const avgScore = attemptedQuizzes.length
+      ? Math.round(attemptedQuizzes.reduce((sum, q) => sum + scores[q.id], 0) / attemptedQuizzes.length)
+      : null;
+
+    // Badges logic
+    const badges = [
+      {
+        icon: "🚀",
+        title: "First Step",
+        desc: "Complete any 1 sub-topic in Learn.",
+        unlocked: completedLearn.length >= 1
+      },
+      {
+        icon: "🔁",
+        title: "Loop Master",
+        desc: "Finish 1.4 or score ≥ 80% on q04.",
+        unlocked: learnDone.includes("1.4") || (typeof scores["q04"] === "number" && scores["q04"] >= 80)
+      },
+      {
+        icon: "🎯",
+        title: "Sharp Shooter",
+        desc: "Score ≥ 80% on any Practice quiz.",
+        unlocked: QUIZZES.some(q => typeof scores[q.id] === "number" && scores[q.id] >= 80)
+      },
+      {
+        icon: "🏆",
+        title: "Bab 1 Champion",
+        desc: "Complete all 4 Learn sub-topics & pass all 4 quizzes.",
+        unlocked: completedLearn.length === LEARN_ITEMS.length && passedQuizzes.length === QUIZZES.length
+      }
+    ];
+
+    const unlockedCount = badges.filter(b => b.unlocked).length;
+
+    // Update KPI cards
+    document.getElementById("kpi-xp").textContent = `${totalXP} XP`;
+    document.getElementById("kpi-rank").textContent = getRank(totalXP);
+
+    document.getElementById("kpi-learn").textContent = `${completedLearn.length} / ${LEARN_ITEMS.length}`;
+    document.getElementById("bar-learn").style.width = `${(completedLearn.length / LEARN_ITEMS.length) * 100}%`;
+
+    document.getElementById("kpi-quiz").textContent = `${passedQuizzes.length} / ${QUIZZES.length}`;
+    document.getElementById("bar-quiz").style.width = `${(passedQuizzes.length / QUIZZES.length) * 100}%`;
+
+    document.getElementById("kpi-badges").textContent = `${unlockedCount} / ${badges.length}`;
+    document.getElementById("kpi-avg").textContent = avgScore !== null ? `Avg Quiz Score: ${avgScore}%` : "Avg Quiz Score: —";
+
+    // Render Quiz Score Breakdown bars
+    document.getElementById("score-bars").innerHTML = QUIZZES.map(q => {
+      const sc = scores[q.id];
+      const hasScore = typeof sc === "number";
+      const cls = !hasScore ? "" : (sc >= 80 ? "gold" : (sc >= 60 ? "ok" : "low"));
+      return `
+        <div class="bar-item">
+          <div class="bar-head">
+            <span>${q.title}</span>
+            <span>${hasScore ? sc + "%" : "Not attempted"}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${cls}" style="width:${hasScore ? sc : 0}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Render Google Sheets chart if configured
+    if (SHEET_CHART_URL) {
+      document.getElementById("sheet-wrap").innerHTML =
+        `<iframe src="${SHEET_CHART_URL}" title="Class Progress Chart" loading="lazy"></iframe>`;
+    }
+
+    // Render Badge Shelf
+    document.getElementById("badge-grid").innerHTML = badges.map(b => `
+      <div class="badge-card ${b.unlocked ? "unlocked" : ""}">
+        <div class="badge-icon">${b.icon}</div>
+        <div class="badge-info">
+          <strong>${b.title}</strong>
+          <span>${b.desc}</span>
+          <span class="badge-state">${b.unlocked ? "✓ UNLOCKED" : "Locked"}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function resetProgress() {
+    if (!confirm("Clear saved Learn and Practice progress on this device?")) return;
+    try {
+      localStorage.removeItem("cq-learn-done");
+      localStorage.removeItem("cq-practice-scores");
+    } catch (e) {}
+    renderDashboard();
+  }
+
+  renderDashboard();
+</script>
+</body>
+</html>
