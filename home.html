@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest KSSM - Home</title>
+<style>
+  /* Default: Dark Cyberpunk Theme (synced across all 5 pages) */
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-hover: #182342;
+    --header-grad: linear-gradient(180deg, rgba(11, 16, 32, 0.88) 0%, rgba(11, 16, 32, 0.62) 100%);
+    --input-bg: #0b1224;
+    --border: #243255;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --accent-text: #07111f;
+    --success: #22c55e;
+    --success-text: #86efac;
+    --gold: #facc15;
+    --gold-bg: rgba(250, 204, 21, 0.12);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.14);
+  }
+
+  /* Light Mode Override (synced via cq-theme) */
+  body.light {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-hover: #f8fafc;
+    --header-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(241, 245, 249, 0.72) 100%);
+    --input-bg: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-text: #ffffff;
+    --success: #16a34a;
+    --success-text: #15803d;
+    --gold: #d97706;
+    --gold-bg: rgba(217, 119, 6, 0.1);
+    --danger: #dc2626;
+    --danger-bg: rgba(220, 38, 38, 0.1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* =========================================================
+     1. STICKY TRANSPARENT / GRADIENT HEADER
+     ========================================================= */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 64px;
+    background: var(--header-grad);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 24px;
+  }
+  body.light .site-header {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Global Search Box */
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+  }
+
+  .search-input {
+    width: 100%;
+    background: rgba(11, 18, 36, 0.65);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px 7px 34px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  body.light .search-input {
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-results {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    z-index: 1001;
+  }
+  .search-results.open { display: block; }
+
+  .search-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item:hover { background: var(--panel-hover); color: var(--accent); }
+  .search-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  /* Page Navigation */
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+  }
+
+  .btn-mode {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-mode:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* =========================================================
+     2. SCREENWIDE IMAGE CAROUSEL
+     ========================================================= */
+  .carousel {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    overflow: hidden;
+    background: #070b17;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .carousel-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .slide {
+    position: relative;
+    min-width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .slide-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 16, 32, 0.2) 0%, rgba(11, 16, 32, 0.82) 100%);
+  }
+
+  .slide-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 36px 24px 48px;
+    color: #f8fafc;
+  }
+
+  .slide-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(11, 16, 32, 0.65);
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+
+  .slide-content h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    line-height: 1.15;
+    max-width: 680px;
+  }
+
+  .slide-content p {
+    margin: 0 0 18px;
+    font-size: 15px;
+    color: #cbd5e1;
+    max-width: 560px;
+  }
+
+  .car-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    background: rgba(11, 16, 32, 0.6);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .car-btn:hover { background: var(--accent); color: #07111f; border-color: var(--accent); }
+  .car-prev { left: 16px; }
+  .car-next { right: 16px; }
+
+  .car-dots {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    gap: 8px;
+  }
+
+  .car-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.4);
+    border: none;
+    cursor: pointer;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+  .car-dot.active { width: 26px; background: var(--accent); }
+
+  /* =========================================================
+     MAIN PAGE CONTAINER
+     ========================================================= */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 20px 36px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 12px;
+  }
+
+  /* 3. LATEST ANNOUNCEMENTS (Admin Editable in HTML) */
+  .announce-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+
+  .announce-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .announce-head h2 { margin: 0; font-size: 18px; }
+  .announce-head span { font-size: 12px; color: var(--muted); }
+
+  .announce-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .announce-card {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .announce-card.important { border-left-color: var(--danger); }
+  .announce-card.event { border-left-color: var(--gold); }
+
+  .announce-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .announce-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+  }
+  .announce-card.important .announce-badge { background: var(--danger-bg); color: var(--danger); }
+  .announce-card.event .announce-badge { background: var(--gold-bg); color: var(--gold); }
+
+  .announce-date { font-size: 11.5px; color: var(--muted); }
+  .announce-card strong { font-size: 14px; }
+  .announce-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+  /* Live Status Strip */
+  .status-strip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .xp-group { display: flex; align-items: baseline; gap: 12px; }
+  .xp-big { font-size: 26px; font-weight: 800; color: var(--gold); }
+  .rank-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+
+  .progress-wrap { flex: 1; min-width: 220px; max-width: 420px; }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--input-bg);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 5px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    transition: width 0.35s ease;
+  }
+  .status-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+  /* Buttons */
+  .btn-primary {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--accent-text);
+    text-decoration: none;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    display: inline-block;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* 4 Hub Navigation Cards */
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .hub-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .hub-card:hover {
+    transform: translateY(-2px);
+    background: var(--panel-hover);
+    border-color: var(--accent);
+  }
+
+  .hub-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
+
+  .hub-card h2 { margin: 0 0 4px; font-size: 17px; }
+  .hub-mode {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .hub-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .hub-go { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+  /* Socratic Tutor Banner */
+  .tutor-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .tutor-banner strong { font-size: 14.5px; }
+  .tutor-banner span { font-size: 13px; color: var(--muted); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #07111f;
+    text-decoration: none;
+    border-radius: 9px;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  body.light .btn-gold { color: #ffffff; }
+
+  /* Live Padlet Forum Section */
+  .forum-section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .forum-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .forum-head h3 { margin: 0; font-size: 18px; }
+  .forum-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+  .padlet-container {
+    width: 100%;
+    height: 480px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+  }
+  .padlet-container iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  @media (max-width: 920px) {
+    .site-header { height: auto; flex-wrap: wrap; padding: 10px 16px; }
+    .search-wrap { order: 3; max-width: 100%; flex-basis: 100%; }
+    .hub-grid { grid-template-columns: repeat(2, 1fr); }
+    .carousel { height: 340px; }
+    .slide-content h1 { font-size: 26px; }
+  }
+
+  @media (max-width: 540px) {
+    .nav-links { overflow-x: auto; max-width: 100%; }
+    .hub-grid { grid-template-columns: 1fr; }
+    .carousel { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. STICKY TRANSPARENT / GRADIENT HEADER -->
+  <header class="site-header">
+    <a class="brand" id="nav-brand" href="#">⚡ CodeQuest KSSM</a>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="global-search"
+        class="search-input"
+        placeholder="Search topics, games, quizzes..."
+        oninput="runSearch(this.value)"
+        onfocus="runSearch(this.value)"
+        autocomplete="off"
+      />
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a class="active" id="nav-home" href="#">Home</a>
+      <a id="nav-learn" href="#">Learn</a>
+      <a id="nav-play" href="#">Play</a>
+      <a id="nav-practice" href="#">Practice</a>
+      <a id="nav-progress" href="#">Progress</a>
+    </nav>
+
+    <button class="btn-mode" id="mode-btn" onclick="toggleMode()">☀️ Light</button>
+  </header>
+
+  <!-- 2. SCREENWIDE IMAGE CAROUSEL -->
+  <section class="carousel" aria-label="Featured Highlights">
+    <div class="carousel-track" id="carousel-track"></div>
+    <button class="car-btn car-prev" onclick="moveSlide(-1)" aria-label="Previous slide">‹</button>
+    <button class="car-btn car-next" onclick="moveSlide(1)" aria-label="Next slide">›</button>
+    <div class="car-dots" id="car-dots"></div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+
+    <!-- 3. LATEST ANNOUNCEMENTS (EDITABLE BY ADMIN IN SCRIPT BELOW) -->
+    <section class="announce-panel">
+      <div class="announce-head">
+        <h2>📢 Latest Announcements</h2>
+        <span>Updated by Admin</span>
+      </div>
+      <div class="announce-grid" id="announce-grid"></div>
+    </section>
+
+    <!-- Live Student Status Strip -->
+    <div class="status-strip">
+      <div class="xp-group">
+        <span class="xp-big" id="status-xp">0 XP</span>
+        <span class="rank-pill" id="status-rank">Rookie Coder</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="status-bar"></div>
+        </div>
+        <div class="status-meta">
+          <span id="status-learn">Learn: 0 / 4 sub-topics</span>
+          <span id="status-quiz">Practice: 0 / 4 quizzes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Hub Cards -->
+    <h3 class="section-label">Choose Your Mode</h3>
+    <div class="hub-grid">
+      <a class="hub-card" id="link-learn" href="#">
+        <div>
+          <div class="hub-icon">📘</div>
+          <span class="hub-mode">Acquire &amp; Absorb</span>
+          <h2>Learn</h2>
+          <p>Explore Bab 1 (1.1–1.4) with short videos, PDF notes, slides, and Trinket.io.</p>
+        </div>
+        <span class="hub-go">Open Learn →</span>
+      </a>
+
+      <a class="hub-card" id="link-play" href="#">
+        <div>
+          <div class="hub-icon">🎮</div>
+          <span class="hub-mode">Immerse &amp; Experiment</span>
+          <h2>Play</h2>
+          <p>Enter the arcade to crack Mission 03: Servers Lockdown and Wordwall drills.</p>
+        </div>
+        <span class="hub-go">Open Play →</span>
+      </a>
+
+      <a class="hub-card" id="link-practice" href="#">
+        <div>
+          <div class="hub-icon">✅</div>
+          <span class="hub-mode">Check &amp; Diagnose</span>
+          <h2>Practice</h2>
+          <p>Filter quizzes by sub-topic, log your scores, and unlock Gold challenges.</p>
+        </div>
+        <span class="hub-go">Open Practice →</span>
+      </a>
+
+      <a class="hub-card" id="link-progress" href="#">
+        <div>
+          <div class="hub-icon">🏆</div>
+          <span class="hub-mode">Reflect &amp; Celebrate</span>
+          <h2>Progress</h2>
+          <p>Check your total XP, class chart, quiz breakdown, and unlocked badges.</p>
+        </div>
+        <span class="hub-go">Open Progress →</span>
+      </a>
+    </div>
+
+    <!-- Socratic Tutor Banner -->
+    <div class="tutor-banner">
+      <div>
+        <strong>Need a hint while coding or solving a lock?</strong><br />
+        <span>Use the in-site Socratic Hint Tutor for guiding questions — no direct answer spoilers.</span>
+      </div>
+      <a class="btn-gold" id="link-tutor" href="#">Open Socratic Tutor →</a>
+    </div>
+
+    <!-- Live Embedded Padlet Forum & Reviews -->
+    <section class="forum-section">
+      <div class="forum-head">
+        <div>
+          <h3>💬 Student Forum &amp; Reviews</h3>
+          <p>Post your thoughts, rate your mission experience, or ask a Bab 1 question — visible to the whole class.</p>
+        </div>
+        <a class="btn-secondary" id="link-forum" href="#" target="_blank" rel="noopener">Open Padlet Full Screen ↗</a>
+      </div>
+
+      <div class="padlet-container">
+        <iframe
+          id="padlet-frame"
+          src=""
+          allow="camera;microphone;geolocation;display-capture;clipboard-write"
+          loading="lazy"
+          title="CodeQuest KSSM Student Forum"
+        ></iframe>
+      </div>
+    </section>
+  </div>
+
+<script>
+  /* =====================================================================
+     1. ADMIN: PASTE YOUR PUBLISHED GOOGLE SITES & PADLET URLs HERE
+     ===================================================================== */
+  const LINKS = {
+    home: "#",
+    learn: "https://sites.google.com/siswa.um.edu.my/draft-pqi6004-a1/directory/LEARN",
+    play: "https://sites.google.com/siswa.um.edu.my/draft-pqi6004-a1/directory/PLAY",
+    practice: "https://sites.google.com/siswa.um.edu.my/draft-pqi6004-a1/directory/PRACTICE",
+    progress: "https://sites.google.com/siswa.um.edu.my/draft-pqi6004-a1/directory/PROGRESS",
+    tutor: "YOUR_TUTOR_PAGE_URL",
+    forum: "https://padlet.com/YOUR_USERNAME/YOUR_BOARD",
+    padletEmbed: "https://padlet.com/embed/YOUR_EMBED_ID"
+  };
+
+  /* =====================================================================
+     2. ADMIN: EDIT CAROUSEL SLIDES HERE (replace image URLs anytime)
+     ===================================================================== */
+  const SLIDES = [
+    {
+      eyebrow: "Bab 1: Pengaturcaraan (1.1 – 1.4)",
+      title: "Restore the Locked Server. Master Coding.",
+      desc: "Learn the concepts, beat the arcade challenges, and earn XP as you complete Form 4 Sains Komputer.",
+      btnLabel: "Start Mission 03 (Play) →",
+      btnUrl: LINKS.play,
+      image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1600&q=80"
+    },
+    {
+      eyebrow: "Interactive Study Hub",
+      title: "Notes, Slides & Micro-Videos in One Place",
+      desc: "Study 1.1 Strategi Penyelesaian Masalah through 1.4 Struktur Kawalan with Trinket.io sandboxes.",
+      btnLabel: "Open Learn Hub →",
+      btnUrl: LINKS.learn,
+      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80"
+    },
+    {
+      eyebrow: "Check & Track Mastery",
+      title: "Beat Quizzes & Unlock the Loop Master Badge",
+      desc: "Complete q01–q04 in Practice to watch your XP climb on your Progress dashboard.",
+      btnLabel: "Go to Practice →",
+      btnUrl: LINKS.practice,
+      image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1600&q=80"
+    }
+  ];
+
+  /* =====================================================================
+     3. ADMIN: EDIT LATEST ANNOUNCEMENTS HERE
+     type options: "info" (blue), "important" (red), "event" (gold)
+     ===================================================================== */
+  const ANNOUNCEMENTS = [
+    {
+      type: "important",
+      label: "Deadline",
+      date: "Dec 2026",
+      title: "Complete Mission 03 (1.4 Struktur Kawalan)",
+      desc: "Finish the Genially escape room and submit q04 Mastery Check before Friday."
+    },
+    {
+      type: "event",
+      label: "New Release",
+      date: "Dec 2026",
+      title: "In-Site Socratic Hint Tutor Is Live",
+      desc: "Stuck on a loop or flowchart? Ask the Socratic Tutor for hints without spoilers."
+    },
+    {
+      type: "info",
+      label: "Tip",
+      date: "Ongoing",
+      title: "Use Light / Dark Mode Across All Pages",
+      desc: "Click the theme button in the top header—your choice saves automatically."
+    }
+  ];
+
+  /* =====================================================================
+     4. GLOBAL SEARCH INDEX
+     ===================================================================== */
+  const SEARCH_INDEX = [
+    { title: "1.1 Strategi Penyelesaian Masalah", tag: "Learn", url: LINKS.learn },
+    { title: "1.2 Algoritma (Flowchart & Pseudocode)", tag: "Learn", url: LINKS.learn },
+    { title: "1.3 Pemboleh Ubah & Pemalar", tag: "Learn", url: LINKS.learn },
+    { title: "1.4 Struktur Kawalan (for & while)", tag: "Learn", url: LINKS.learn },
+    { title: "m01: Problem Solving Quest", tag: "Play", url: LINKS.play },
+    { title: "m02: Flowchart Speed Sort", tag: "Play", url: LINKS.play },
+    { title: "m03: Logic Arena", tag: "Play", url: LINKS.play },
+    { title: "m04: Mission Servers Lockdown", tag: "Play", url: LINKS.play },
+    { title: "q01–q04 Quizzes & Drills", tag: "Practice", url: LINKS.practice },
+    { title: "XP, Badges & Class Chart", tag: "Progress", url: LINKS.progress },
+    { title: "Socratic Hint Tutor", tag: "Tutor", url: LINKS.tutor }
+  ];
+
+  // Wire up navigation & force iframe breakout with target="_top"
+  const linkMap = {
+    "nav-brand": LINKS.home,
+    "nav-home": LINKS.home,
+    "nav-learn": LINKS.learn,
+    "nav-play": LINKS.play,
+    "nav-practice": LINKS.practice,
+    "nav-progress": LINKS.progress,
+    "link-learn": LINKS.learn,
+    "link-play": LINKS.play,
+    "link-practice": LINKS.practice,
+    "link-progress": LINKS.progress,
+    "link-tutor": LINKS.tutor
+  };
+  Object.entries(linkMap).forEach(([id, url]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.href = url;
+      if (url !== "#") el.target = "_top";
+    }
+  });
+  document.getElementById("link-forum").href = LINKS.forum;
+  document.getElementById("padlet-frame").src = LINKS.padletEmbed;
+
+  // Global Search
+  function runSearch(query) {
+    const box = document.getElementById("search-results");
+    const q = (query || "").trim().toLowerCase();
+    if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
+    const hits = SEARCH_INDEX.filter(i => i.title.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+    if (!hits.length) {
+      box.innerHTML = `<div class="search-item"><span style="color:var(--muted)">No matches for "${query}"</span></div>`;
+    } else {
+      box.innerHTML = hits.slice(0, 6).map(h => `
+        <a class="search-item" href="${h.url}" target="_top">
+          <span>${h.title}</span>
+          <span class="search-tag">${h.tag}</span>
+        </a>
+      `).join("");
+    }
+    box.classList.add("open");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-wrap")) {
+      document.getElementById("search-results").classList.remove("open");
+    }
+  });
+
+  // Render Carousel
+  let slideIdx = 0;
+  let slideTimer = null;
+
+  function renderCarousel() {
+    document.getElementById("carousel-track").innerHTML = SLIDES.map(s => `
+      <div class="slide" style="background-image:url('${s.image}')">
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <span class="slide-eyebrow">${s.eyebrow}</span>
+          <h1>${s.title}</h1>
+          <p>${s.desc}</p>
+          <a class="btn-primary" href="${s.btnUrl}" target="_top">${s.btnLabel}</a>
+        </div>
+      </div>
+    `).join("");
+
+    document.getElementById("car-dots").innerHTML = SLIDES.map((_, i) => `
+      <button class="car-dot ${i === 0 ? "active" : ""}" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"></button>
+    `).join("");
+  }
+
+  function updateCarouselUI() {
+    document.getElementById("carousel-track").style.transform = `translateX(-${slideIdx * 100}%)`;
+    document.querySelectorAll(".car-dot").forEach((d, i) => d.classList.toggle("active", i === slideIdx));
+  }
+
+  function moveSlide(step) {
+    slideIdx = (slideIdx + step + SLIDES.length) % SLIDES.length;
+    updateCarouselUI();
+    restartAutoSlide();
+  }
+
+  function goToSlide(i) {
+    slideIdx = i;
+    updateCarouselUI();
+    restartAutoSlide();
+  }
+
+  function restartAutoSlide() {
+    clearInterval(slideTimer);
+    slideTimer = setInterval(() => {
+      slideIdx = (slideIdx + 1) % SLIDES.length;
+      updateCarouselUI();
+    }, 6000);
+  }
+
+  // Render Latest Announcements
+  function renderAnnouncements() {
+    document.getElementById("announce-grid").innerHTML = ANNOUNCEMENTS.map(a => `
+      <div class="announce-card ${a.type}">
+        <div class="announce-top">
+          <span class="announce-badge">${a.label}</span>
+          <span class="announce-date">${a.date}</span>
+        </div>
+        <strong>${a.title}</strong>
+        <p>${a.desc}</p>
+      </div>
+    `).join("");
+  }
+
+  // Dark / Light Mode Sync (shared cq-theme key)
+  function applyMode(isLight) {
+    document.body.classList.toggle("light", isLight);
+    document.getElementById("mode-btn").textContent = isLight ? "🌙 Dark" : "☀️ Light";
+  }
+
+  function toggleMode() {
+    const isLight = !document.body.classList.contains("light");
+    applyMode(isLight);
+    try { localStorage.setItem("cq-theme", isLight ? "light" : "dark"); } catch (e) {}
+  }
+
+  try { applyMode(localStorage.getItem("cq-theme") === "light"); } catch (e) { applyMode(false); }
+
+  // Read Live Student Progress from localStorage
+  const LEARN_XP = { "1.1": 100, "1.2": 150, "1.3": 200, "1.4": 350 };
+  const QUIZ_XP = { "q01": 100, "q02": 100, "q03": 150, "q04": 200 };
+
+  function renderStatus() {
+    let learnDone = [];
+    let scores = {};
+    try { learnDone = JSON.parse(localStorage.getItem("cq-learn-done") || "[]"); } catch (e) {}
+    try { scores = JSON.parse(localStorage.getItem("cq-practice-scores") || "{}"); } catch (e) {}
+
+    const doneLearnIds = Object.keys(LEARN_XP).filter(id => learnDone.includes(id));
+    const passedQuizIds = Object.keys(QUIZ_XP).filter(id => typeof scores[id] === "number" && scores[id] >= 60);
+
+    const totalXP =
+      doneLearnIds.reduce((sum, id) => sum + LEARN_XP[id], 0) +
+      passedQuizIds.reduce((sum, id) => sum + QUIZ_XP[id], 0);
+
+    let rank = "Rookie Coder";
+    if (totalXP >= 1000) rank = "Cyber Architect";
+    else if (totalXP >= 600) rank = "Loop Master";
+    else if (totalXP >= 300) rank = "Script Apprentice";
+
+    const pct = Math.round(((doneLearnIds.length + passedQuizIds.length) / 8) * 100);
+
+    document.getElementById("status-xp").textContent = `${totalXP} XP`;
+    document.getElementById("status-rank").textContent = rank;
+    document.getElementById("status-bar").style.width = `${pct}%`;
+    document.getElementById("status-learn").textContent = `Learn: ${doneLearnIds.length} / 4 sub-topics`;
+    document.getElementById("status-quiz").textContent = `Practice: ${passedQuizIds.length} / 4 quizzes`;
+  }
+
+  renderCarousel();
+  restartAutoSlide();
+  renderAnnouncements();
+  renderStatus();
+</script>
+</body>
+</html>
