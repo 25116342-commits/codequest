@@ -3,53 +3,37 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CodeQuest KSSM - Practice Hub</title>
+<title>CodeQuest KSSM - Practice Checklist</title>
 <style>
-  /* Default: Dark Cyberpunk Theme (matches Play Hub) */
   :root {
     --bg: #0b1020;
     --panel: #121a30;
-    --panel-hover: #182342;
-    --header-bg: linear-gradient(135deg, #101935 0%, #172554 100%);
     --input-bg: #0b1224;
     --border: #243255;
     --text: #e6edf7;
     --muted: #93a4c3;
-    --meta-text: #cbd5e1;
     --accent: #38bdf8;
     --accent-text: #07111f;
-    --tag-bg: rgba(56, 189, 248, 0.14);
-    --tag-border: rgba(56, 189, 248, 0.3);
-    --tag-text: #7dd3fc;
     --success: #22c55e;
     --success-text: #86efac;
     --gold: #facc15;
     --warn-text: #fde047;
-    --danger: #ef4444;
     --danger-text: #fca5a5;
   }
 
-  /* Light Mode Override */
   body.light {
     --bg: #f1f5f9;
     --panel: #ffffff;
-    --panel-hover: #f8fafc;
-    --header-bg: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
     --input-bg: #f8fafc;
     --border: #cbd5e1;
     --text: #0f172a;
     --muted: #475569;
-    --meta-text: #334155;
     --accent: #0284c7;
     --accent-text: #ffffff;
-    --tag-bg: rgba(2, 132, 199, 0.1);
-    --tag-border: rgba(2, 132, 199, 0.3);
-    --tag-text: #0369a1;
     --success: #16a34a;
     --success-text: #15803d;
     --gold: #d97706;
     --warn-text: #b45309;
-    --danger: #dc2626;
     --danger-text: #b91c1c;
   }
 
@@ -64,30 +48,18 @@
   }
 
   .container {
-    max-width: 1000px;
+    max-width: 980px;
     margin: 0 auto;
     padding: 20px;
   }
 
-  /* Header */
   .header {
-    background: var(--header-bg);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px 24px;
-    margin-bottom: 18px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-  }
-
-  .header-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
+    margin-bottom: 18px;
   }
 
   .eyebrow {
@@ -96,19 +68,25 @@
     letter-spacing: 0.08em;
     color: var(--accent);
     text-transform: uppercase;
-    margin-bottom: 4px;
   }
 
-  h1 {
-    margin: 0;
-    font-size: 24px;
-    letter-spacing: -0.01em;
+  h1 { margin: 2px 0 0; font-size: 24px; }
+  .subtitle { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
-  .subtitle {
-    margin: 4px 0 0;
-    color: var(--muted);
-    font-size: 14px;
+  .summary-pill {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--success-text);
   }
 
   .btn-mode {
@@ -120,88 +98,43 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
   }
 
-  .btn-mode:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .btn-mode:hover { border-color: var(--accent); color: var(--accent); }
 
-  .progress-box {
-    min-width: 190px;
-    text-align: right;
-  }
-
-  .progress-label {
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-
-  .progress-track {
-    width: 100%;
-    height: 8px;
-    background: var(--input-bg);
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--success));
-    transition: width 0.3s ease;
-  }
-
-  /* AI Tutor Banner */
-  .tutor-bar {
+  /* Socratic Tutor Lifeline Strip */
+  .tutor-strip {
     background: var(--panel);
     border: 1px solid var(--border);
     border-left: 4px solid var(--gold);
-    border-radius: 14px;
-    padding: 14px 18px;
-    margin-bottom: 18px;
+    border-radius: 12px;
+    padding: 12px 16px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 16px;
   }
 
-  .tutor-bar strong {
-    display: block;
-    font-size: 14px;
-  }
-
-  .tutor-bar span {
-    font-size: 13px;
-    color: var(--muted);
-  }
-
+  .tutor-strip span { font-size: 13px; color: var(--muted); }
   .btn-gold {
     background: var(--gold);
     color: #07111f;
     text-decoration: none;
-    border-radius: 9px;
-    padding: 8px 14px;
-    font-size: 13px;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
     font-weight: 700;
-    transition: opacity 0.2s ease;
-    white-space: nowrap;
   }
-
   body.light .btn-gold { color: #ffffff; }
-  .btn-gold:hover { opacity: 0.9; }
 
-  /* Filter Pills */
+  /* Chapter Filter Buttons */
   .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .filter-btn {
@@ -210,219 +143,175 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 7px 14px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
   }
 
-  .filter-btn:hover { color: var(--text); border-color: var(--accent); }
+  .filter-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
   .filter-btn.active {
     background: var(--accent);
     color: var(--accent-text);
     border-color: var(--accent);
   }
 
-  /* Quiz Cards Grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-    margin-bottom: 22px;
-  }
-
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px;
+  /* Horizontal Checklist Rows */
+  .list {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    gap: 12px;
+    margin-bottom: 18px;
   }
 
-  .card:hover {
-    border-color: var(--accent);
-    background: var(--panel-hover);
-    transform: translateY(-2px);
-  }
-
-  .card.passed {
-    border-color: var(--success);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
+  .row {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 36px 1.4fr auto auto;
+    gap: 14px;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
   }
 
-  .topic-tag {
+  .row.done {
+    border-color: var(--success);
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .row.done .step-num {
+    background: var(--success);
+    color: #07111f;
+    border-color: var(--success);
+  }
+
+  .row-meta {
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--tag-bg);
-    color: var(--tag-text);
-    border: 1px solid var(--tag-border);
+    color: var(--accent);
     text-transform: uppercase;
   }
 
-  .xp-badge {
-    font-size: 12px;
+  .row-title {
+    font-size: 15px;
     font-weight: 700;
-    color: var(--gold);
+    margin: 1px 0;
   }
 
-  .card h3 {
-    margin: 0 0 6px;
-    font-size: 17px;
-  }
-
-  .card p {
-    margin: 0 0 14px;
-    font-size: 13px;
+  .row-status {
+    font-size: 12px;
+    font-weight: 600;
     color: var(--muted);
   }
 
-  .meta {
-    font-size: 12px;
-    color: var(--meta-text);
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-  }
+  .row-status.ok { color: var(--success-text); }
+  .row-status.warn { color: var(--warn-text); }
+  .row-status.err { color: var(--danger-text); }
 
-  .btn-play {
-    display: block;
-    width: 100%;
-    text-align: center;
-    text-decoration: none;
+  .btn-open {
     background: var(--accent);
     color: var(--accent-text);
-    border: none;
-    border-radius: 9px;
-    padding: 10px 14px;
-    font-size: 13px;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
     font-weight: 700;
-    cursor: pointer;
-    transition: opacity 0.2s ease;
+    white-space: nowrap;
   }
 
-  .btn-play:hover { opacity: 0.9; }
-
-  /* Score Input Row */
-  .score-row {
+  .score-group {
     display: flex;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 6px;
+    align-items: center;
   }
 
-  .score-row input {
-    flex: 1;
+  .score-group input {
+    width: 78px;
     background: var(--input-bg);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 7px 10px;
+    padding: 7px 9px;
     color: var(--text);
     font-size: 13px;
-    outline: none;
+    text-align: center;
   }
-
-  .score-row input:focus { border-color: var(--accent); }
 
   .btn-save {
     background: transparent;
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 7px 12px;
+    padding: 7px 11px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
 
-  .btn-save:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .btn-save:hover { border-color: var(--accent); color: var(--accent); }
 
-  .status {
-    margin-top: 8px;
+  .note {
     font-size: 12px;
-    font-weight: 600;
-    min-height: 18px;
-  }
-
-  .status.ok { color: var(--success-text); }
-  .status.warn { color: var(--warn-text); }
-  .status.err { color: var(--danger-text); }
-
-  /* Info Box */
-  .info-box {
+    color: var(--muted);
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 18px;
-    font-size: 13px;
-    color: var(--muted);
+    border-radius: 10px;
+    padding: 12px 14px;
   }
 
-  .info-box strong {
-    color: var(--text);
-  }
-
-  @media (max-width: 600px) {
-    .header-right, .progress-box {
-      align-items: flex-start;
-      text-align: left;
-      width: 100%;
+  @media (max-width: 720px) {
+    .row {
+      grid-template-columns: 32px 1fr;
+    }
+    .btn-open, .score-group {
+      grid-column: 1 / -1;
     }
   }
 </style>
 </head>
 <body>
   <div class="container">
-    <!-- Top Banner -->
     <div class="header">
       <div>
-        <div class="eyebrow">CodeQuest KSSM • Practice Hub</div>
-        <h1>Quizzes &amp; Mastery Checks</h1>
-        <p class="subtitle">Take a quiz on Kahoot, Quizizz, or Google Forms, then log your score below.</p>
+        <div class="eyebrow">CodeQuest KSSM • Practice Checklist</div>
+        <h1>Mastery Assessments</h1>
+        <p class="subtitle">Complete each quiz below, then enter your score % to check your next step.</p>
       </div>
       <div class="header-right">
+        <div class="summary-pill" id="summary-pill">0 / 3 Passed</div>
         <button class="btn-mode" id="mode-btn" onclick="toggleMode()">☀️ Light Mode</button>
-        <div class="progress-box">
-          <div class="progress-label" id="progress-label">0 / 3 quizzes logged</div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-        </div>
       </div>
     </div>
 
-    <!-- GenAI Socratic Tutor Banner -->
-    <div class="tutor-bar">
-      <div>
-        <strong>Stuck on a question? Ask the GenAI Socratic Tutor</strong>
-        <span>Gets you hints and guiding questions — no copy-paste answers.</span>
-      </div>
+    <div class="tutor-strip">
+      <div><strong>Stuck? Ask the GenAI Socratic Tutor</strong><br><span>Get hints and guiding questions — no copy-paste answers.</span></div>
       <a class="btn-gold" href="https://gemini.google.com" target="_blank" rel="noopener">Open AI Tutor ↗</a>
     </div>
 
-    <!-- Auto-Generated Topic Filters -->
+    <!-- All / By Chapter Filter Buttons -->
     <div class="filters" id="filters"></div>
 
-    <!-- Auto-Generated Quiz Cards -->
-    <div class="grid" id="quiz-grid"></div>
+    <div class="list" id="checklist"></div>
 
-    <!-- Note about automatic marks -->
-    <div class="info-box">
-      <strong>Score branching:</strong> Score <strong>&lt; 60%</strong> sends you to the review guide • <strong>60%–79%</strong> passes the topic • <strong>&ge; 80%</strong> unlocks the bonus Gold challenge. For automatic class marks on your <strong>Progress</strong> page, link your Google Form to a Google Sheet and embed its chart.
+    <div class="note">
+      <strong>Branching rules:</strong> Score <strong>&lt; 60%</strong> → Review the Learn page • <strong>60%–79%</strong> → Passed • <strong>&ge; 80%</strong> → Gold challenge unlocked.
     </div>
   </div>
 
@@ -432,7 +321,6 @@
       id: "q01",
       topic: "Ch 1.2 Algorithm",
       title: "Flowchart & Pseudocode Quiz",
-      desc: "Check your understanding of flowchart symbols and step-by-step algorithms.",
       platform: "Kahoot",
       xp: "100 XP",
       url: "https://kahoot.it"
@@ -441,7 +329,6 @@
       id: "q02",
       topic: "Ch 1.3 Pseudocode",
       title: "Logic & Branching Drill",
-      desc: "Test your if-else conditions and pseudocode tracing speed.",
       platform: "Quizizz",
       xp: "150 XP",
       url: "https://quizizz.com"
@@ -450,7 +337,6 @@
       id: "q03",
       topic: "Ch 1.4 Control Structure",
       title: "Mission 03: Mastery Check",
-      desc: "End-of-topic Google Forms quiz covering for & while loops (1.3.2–1.3.4).",
       platform: "Google Forms",
       xp: "200 XP",
       url: "https://docs.google.com/forms/"
@@ -459,9 +345,8 @@
 
   let activeTopic = "All";
   let scores = {};
-  try { scores = JSON.parse(localStorage.getItem("cq-practice-scores") || "{}"); } catch (e) { scores = {}; }
+  try { scores = JSON.parse(localStorage.getItem("cq-practice-scores") || "{}"); } catch (e) {}
 
-  // Dark / Light Mode Logic
   function applyMode(isLight) {
     document.body.classList.toggle("light", isLight);
     document.getElementById("mode-btn").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
@@ -473,17 +358,7 @@
     try { localStorage.setItem("cq-theme", isLight ? "light" : "dark"); } catch (e) {}
   }
 
-  try {
-    applyMode(localStorage.getItem("cq-theme") === "light");
-  } catch (e) {
-    applyMode(false);
-  }
-
-  function updateProgress() {
-    const done = QUIZZES.filter(q => typeof scores[q.id] === "number").length;
-    document.getElementById("progress-label").textContent = `${done} / ${QUIZZES.length} quizzes logged`;
-    document.getElementById("progress-fill").style.width = `${(done / QUIZZES.length) * 100}%`;
-  }
+  try { applyMode(localStorage.getItem("cq-theme") === "light"); } catch (e) { applyMode(false); }
 
   function renderFilters() {
     const topics = ["All", ...new Set(QUIZZES.map(q => q.topic))];
@@ -497,55 +372,49 @@
   function setFilter(topic) {
     activeTopic = topic;
     renderFilters();
-    renderQuizzes();
+    renderList();
   }
 
-  function getStatus(score) {
-    if (typeof score !== "number") return `<div class="status"></div>`;
-    if (score >= 80) return `<div class="status ok">✓ ${score}% — Bonus Gold challenge unlocked!</div>`;
-    if (score >= 60) return `<div class="status warn">✓ ${score}% — Passed! Ready for next topic.</div>`;
-    return `<div class="status err">! ${score}% — Review the Learn page first.</div>`;
+  function getStatus(sc) {
+    if (typeof sc !== "number") return { cls: "", text: "Not attempted yet" };
+    if (sc >= 80) return { cls: "ok", text: `✓ ${sc}% — Gold challenge unlocked!` };
+    if (sc >= 60) return { cls: "warn", text: `✓ ${sc}% — Passed! Ready for next topic.` };
+    return { cls: "err", text: `! ${sc}% — Review the Learn page first.` };
   }
 
   function saveScore(id) {
-    const input = document.getElementById(`inp-${id}`);
-    const val = parseInt(input.value, 10);
+    const val = parseInt(document.getElementById("inp-" + id).value, 10);
     if (isNaN(val) || val < 0 || val > 100) {
-      alert("Please enter a score between 0 and 100.");
+      alert("Enter a score between 0 and 100.");
       return;
     }
     scores[id] = val;
     try { localStorage.setItem("cq-practice-scores", JSON.stringify(scores)); } catch (e) {}
-    updateProgress();
-    renderQuizzes();
+    renderList();
   }
 
-  function renderQuizzes() {
-    const list = activeTopic === "All" ? QUIZZES : QUIZZES.filter(q => q.topic === activeTopic);
-    document.getElementById("quiz-grid").innerHTML = list.map(q => {
+  function renderList() {
+    const totalPassed = QUIZZES.filter(q => typeof scores[q.id] === "number" && scores[q.id] >= 60).length;
+    document.getElementById("summary-pill").textContent = `${totalPassed} / ${QUIZZES.length} Passed`;
+
+    const visible = activeTopic === "All" ? QUIZZES : QUIZZES.filter(q => q.topic === activeTopic);
+
+    document.getElementById("checklist").innerHTML = visible.map((q, idx) => {
       const sc = scores[q.id];
+      const st = getStatus(sc);
       const passed = typeof sc === "number" && sc >= 60;
       return `
-        <div class="card ${passed ? "passed" : ""}">
+        <div class="row ${passed ? "done" : ""}">
+          <div class="step-num">${passed ? "✓" : idx + 1}</div>
           <div>
-            <div class="card-top">
-              <span class="topic-tag">${q.topic}</span>
-              <span class="xp-badge">${q.xp}</span>
-            </div>
-            <h3>${q.title}</h3>
-            <p>${q.desc}</p>
+            <div class="row-meta">${q.topic} • ${q.platform} • ${q.xp}</div>
+            <div class="row-title">${q.title}</div>
+            <div class="row-status ${st.cls}">${st.text}</div>
           </div>
-          <div>
-            <div class="meta">
-              <span>Platform: <strong>${q.platform}</strong></span>
-              <span>External</span>
-            </div>
-            <a class="btn-play" href="${q.url}" target="_blank" rel="noopener">Open ${q.platform} ↗</a>
-            <div class="score-row">
-              <input type="number" min="0" max="100" id="inp-${q.id}" value="${typeof sc === "number" ? sc : ""}" placeholder="Score %">
-              <button class="btn-save" onclick="saveScore('${q.id}')">Save</button>
-            </div>
-            ${getStatus(sc)}
+          <a class="btn-open" href="${q.url}" target="_blank" rel="noopener">Open ${q.platform} ↗</a>
+          <div class="score-group">
+            <input type="number" min="0" max="100" id="inp-${q.id}" value="${typeof sc === "number" ? sc : ""}" placeholder="%" />
+            <button class="btn-save" onclick="saveScore('${q.id}')">Save</button>
           </div>
         </div>
       `;
@@ -553,8 +422,7 @@
   }
 
   renderFilters();
-  renderQuizzes();
-  updateProgress();
+  renderList();
 </script>
 </body>
 </html>
