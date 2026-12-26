@@ -9,13 +9,42 @@
     --bg: #0b1020;
     --panel: #121a30;
     --panel-hover: #182342;
+    --header-bg: linear-gradient(135deg, #101935 0%, #172554 100%);
+    --stage-bar-bg: #0e1529;
+    --stage-bg: #070b16;
     --border: #243255;
     --text: #e6edf7;
     --muted: #93a4c3;
+    --meta-text: #cbd5e1;
     --accent: #38bdf8;
+    --accent-text: #07111f;
+    --tag-bg: rgba(56, 189, 248, 0.14);
+    --tag-border: rgba(56, 189, 248, 0.3);
+    --tag-text: #7dd3fc;
     --success: #22c55e;
     --gold: #facc15;
     --danger: #ef4444;
+  }
+
+  body.light {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-hover: #f8fafc;
+    --header-bg: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+    --stage-bar-bg: #f8fafc;
+    --stage-bg: #e2e8f0;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --meta-text: #334155;
+    --accent: #0284c7;
+    --accent-text: #ffffff;
+    --tag-bg: rgba(2, 132, 199, 0.1);
+    --tag-border: rgba(2, 132, 199, 0.3);
+    --tag-text: #0369a1;
+    --success: #16a34a;
+    --gold: #d97706;
+    --danger: #dc2626;
   }
 
   * { box-sizing: border-box; }
@@ -25,6 +54,7 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
   .container {
@@ -35,7 +65,7 @@
 
   /* Header */
   .header {
-    background: linear-gradient(135deg, #101935 0%, #172554 100%);
+    background: var(--header-bg);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 20px 24px;
@@ -68,6 +98,23 @@
     font-size: 14px;
   }
 
+  .btn-mode {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-mode:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
   /* Filter Pills */
   .filters {
     display: flex;
@@ -91,7 +138,7 @@
   .filter-btn:hover { color: var(--text); border-color: var(--accent); }
   .filter-btn.active {
     background: var(--accent);
-    color: #07111f;
+    color: var(--accent-text);
     border-color: var(--accent);
   }
 
@@ -138,9 +185,9 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border: 1px solid var(--tag-border);
     text-transform: uppercase;
   }
 
@@ -163,7 +210,7 @@
 
   .meta {
     font-size: 12px;
-    color: #cbd5e1;
+    color: var(--meta-text);
     margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
@@ -172,7 +219,7 @@
   .btn-play {
     width: 100%;
     background: var(--accent);
-    color: #07111f;
+    color: var(--accent-text);
     border: none;
     border-radius: 9px;
     padding: 10px 14px;
@@ -199,7 +246,7 @@
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    background: #0e1529;
+    background: var(--stage-bar-bg);
     border-bottom: 1px solid var(--border);
   }
 
@@ -231,7 +278,7 @@
     position: relative;
     width: 100%;
     padding-top: 56.25%; /* 16:9 responsive ratio */
-    background: #070b16;
+    background: var(--stage-bg);
   }
 
   .iframe-wrap iframe {
@@ -270,6 +317,7 @@
         <h1>Interactive Learning Missions</h1>
         <p class="subtitle">Pick any topic below to launch its game right inside the page.</p>
       </div>
+      <button class="btn-mode" id="mode-btn" onclick="toggleMode()">☀️ Light Mode</button>
     </div>
 
     <!-- Auto-Generated Topic Filters -->
@@ -332,6 +380,24 @@
 
   let activeTopic = "All";
   let activeGameId = null;
+
+  // Dark / Light Mode Logic (synced with Practice Hub)
+  function applyMode(isLight) {
+    document.body.classList.toggle("light", isLight);
+    document.getElementById("mode-btn").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  function toggleMode() {
+    const isLight = !document.body.classList.contains("light");
+    applyMode(isLight);
+    try { localStorage.setItem("cq-theme", isLight ? "light" : "dark"); } catch (e) {}
+  }
+
+  try {
+    applyMode(localStorage.getItem("cq-theme") === "light");
+  } catch (e) {
+    applyMode(false);
+  }
 
   function renderFilters() {
     const topics = ["All", ...new Set(GAMES.map(g => g.topic))];
