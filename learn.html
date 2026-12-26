@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest KSSM - Learn Hub</title>
+<style>
+  /* Default: Dark Cyberpunk Theme (matches Play & Practice Hubs) */
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-hover: #182342;
+    --header-bg: linear-gradient(135deg, #101935 0%, #172554 100%);
+    --input-bg: #0b1224;
+    --border: #243255;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --accent-text: #07111f;
+    --tag-bg: rgba(56, 189, 248, 0.14);
+    --tag-border: rgba(56, 189, 248, 0.3);
+    --tag-text: #7dd3fc;
+    --success: #22c55e;
+    --success-text: #86efac;
+    --gold: #facc15;
+    --gold-bg: rgba(250, 204, 21, 0.1);
+  }
+
+  /* Light Mode Override (synced via cq-theme) */
+  body.light {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-hover: #f8fafc;
+    --header-bg: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+    --input-bg: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-text: #ffffff;
+    --tag-bg: rgba(2, 132, 199, 0.1);
+    --tag-border: rgba(2, 132, 199, 0.3);
+    --tag-text: #0369a1;
+    --success: #16a34a;
+    --success-text: #15803d;
+    --gold: #d97706;
+    --gold-bg: rgba(217, 119, 6, 0.1);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--header-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-mode {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-mode:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-tutor {
+    background: var(--gold);
+    color: #07111f;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  body.light .btn-tutor { color: #ffffff; }
+
+  .progress-box {
+    min-width: 190px;
+    text-align: right;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--input-bg);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    transition: width 0.3s ease;
+  }
+
+  /* Layout: Nested Sidebar + Reading Column */
+  .layout {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+  }
+
+  /* Bab Accordion Group */
+  .bab-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bab-btn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .bab-btn:hover {
+    border-color: var(--accent);
+    background: var(--panel-hover);
+  }
+
+  .bab-btn .arrow {
+    font-size: 11px;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+  }
+
+  .bab-btn.open .arrow {
+    transform: rotate(90deg);
+  }
+
+  .sub-list {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 10px;
+    margin-left: 8px;
+    border-left: 2px solid var(--border);
+  }
+
+  .sub-list.open {
+    display: flex;
+  }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn:hover { background: var(--panel-hover); color: var(--text); }
+  .nav-btn.active {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border-color: var(--tag-border);
+  }
+
+  /* Main Reading Area */
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .content-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .content-head .bab-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .content-head h2 { margin: 2px 0 0; font-size: 22px; }
+
+  .xp-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+
+  .briefing {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+  }
+
+  .briefing strong {
+    display: block;
+    color: var(--gold);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  /* Video Embed Box */
+  .media-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .media-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .media-bar a { color: var(--accent); text-decoration: none; }
+  .media-bar a:hover { text-decoration: underline; }
+
+  .media-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    display: block;
+  }
+
+  .empty-media {
+    padding: 42px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .res-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .res-card.note-card { border-left: 3px solid var(--accent); }
+  .res-card strong { font-size: 14px; }
+  .res-card p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .btn-primary {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .btn-outline {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-done {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-done:hover { border-color: var(--success); color: var(--success-text); }
+  .btn-done.completed {
+    background: var(--success);
+    color: #07111f;
+    border-color: var(--success);
+  }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .header-right, .progress-box { align-items: flex-start; text-align: left; width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="header">
+      <div>
+        <div class="eyebrow">CodeQuest KSSM • Learn Hub</div>
+        <h1>Lesson Modules</h1>
+        <p class="subtitle">Form 4 Sains Komputer — Choose a Bab and sub-topic to start.</p>
+      </div>
+      <div class="header-right">
+        <div class="header-actions">
+          <a class="btn-tutor" href="https://gemini.google.com" target="_blank" rel="noopener">AI Socratic Tutor ↗</a>
+          <button class="btn-mode" id="mode-btn" onclick="toggleMode()">☀️ Light Mode</button>
+        </div>
+        <div class="progress-box">
+          <div class="progress-label" id="progress-label">0 / 4 sub-topics done</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nested Bab Sidebar + Reading Column -->
+    <div class="layout">
+      <nav class="sidebar" aria-label="Chapters">
+        <div class="sidebar-label">Syllabus</div>
+        <div id="nav-list"></div>
+      </nav>
+
+      <main class="main" id="main-content"></main>
+    </div>
+  </div>
+
+<script>
+  /* =====================================================================
+     ORGANIZE BY BAB -> SUBTOPICS (1.1, 1.2, 1.3, 1.4...)
+     Copy a subtopic object to add 1.5, or copy a whole bab object for Bab 2
+     ===================================================================== */
+  const CHAPTERS = [
+    {
+      bab: "Bab 1: Pengaturcaraan",
+      open: true,
+      subtopics: [
+        {
+          id: "1.1",
+          name: "1.1 Strategi Penyelesaian Masalah",
+          xp: "100 XP",
+          mission: "Understand the steps in analyzing and solving computing problems.",
+          video: "",
+          notes: [
+            { label: "📄 Lecture Notes (PDF)", desc: "Core notes for 1.1.", url: "" },
+            { label: "📊 Lecture Slides", desc: "Classroom slides for 1.1.", url: "" }
+          ],
+          tools: []
+        },
+        {
+          id: "1.2",
+          name: "1.2 Algoritma",
+          xp: "150 XP",
+          mission: "Plan a solution clearly using pseudocode and flowchart symbols.",
+          video: "",
+          notes: [
+            { label: "📄 Lecture Notes (PDF)", desc: "Core algorithm concepts & symbols.", url: "" },
+            { label: "📊 Lecture Slides", desc: "Classroom slides for 1.2.", url: "" }
+          ],
+          tools: [
+            { label: "🔁 Flowchart Reference", desc: "Standard start, process & decision shapes.", url: "" }
+          ]
+        },
+        {
+          id: "1.3",
+          name: "1.3 Pemboleh Ubah & Pemalar",
+          xp: "200 XP",
+          mission: "Trace variables, constants, inputs, and if-else branching step by step.",
+          video: "",
+          notes: [
+            { label: "📄 Lecture Notes (PDF)", desc: "Variables, data types & selection rules.", url: "" },
+            { label: "📊 Lecture Slides", desc: "Classroom slides for 1.3.", url: "" }
+          ],
+          tools: [
+            { label: "💻 Python If-Else (W3Schools)", desc: "Quick syntax reference & examples.", url: "https://www.w3schools.com/python/python_conditions.asp" }
+          ]
+        },
+        {
+          id: "1.4",
+          name: "1.4 Struktur Kawalan",
+          xp: "350 XP",
+          mission: "Master repetition (for & while loops) to unlock Mission 03: Hackers Lockdown.",
+          video: "",
+          notes: [
+            { label: "📄 Lecture Notes (PDF)", desc: "For loops, while loops & trace tables.", url: "" },
+            { label: "📊 Lecture Slides", desc: "Classroom slides for 1.4.", url: "" }
+          ],
+          tools: [
+            { label: "🗺️ Genially Interactive Flowchart", desc: "Click through for vs while loop paths.", url: "" },
+            { label: "💻 Trinket.io Python Box", desc: "Edit & run a loop right in your browser.", url: "https://trinket.io/python3" },
+            { label: "📘 W3Schools: Python Loops", desc: "Simple notes & examples on for/while.", url: "https://www.w3schools.com/python/python_while_loops.asp" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // Track currently selected subtopic
+  let activeBabIdx = 0;
+  let activeSubIdx = 3; // Opens on 1.4 Struktur Kawalan
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem("cq-learn-done") || "[]"); } catch (e) { done = []; }
+
+  // Dark / Light Mode Logic (synced across Learn, Play, Practice)
+  function applyMode(isLight) {
+    document.body.classList.toggle("light", isLight);
+    document.getElementById("mode-btn").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  function toggleMode() {
+    const isLight = !document.body.classList.contains("light");
+    applyMode(isLight);
+    try { localStorage.setItem("cq-theme", isLight ? "light" : "dark"); } catch (e) {}
+  }
+
+  try { applyMode(localStorage.getItem("cq-theme") === "light"); } catch (e) { applyMode(false); }
+
+  function getYoutubeId(url) {
+    const match = (url || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+    return match ? match[1] : "";
+  }
+
+  function updateProgress() {
+    let total = 0, completed = 0;
+    CHAPTERS.forEach(c => {
+      c.subtopics.forEach(s => {
+        total++;
+        if (done.includes(s.id)) completed++;
+      });
+    });
+    document.getElementById("progress-label").textContent = `${completed} / ${total} sub-topics done`;
+    document.getElementById("progress-fill").style.width = total ? `${(completed / total) * 100}%` : "0%";
+  }
+
+  function toggleBab(bIdx) {
+    CHAPTERS[bIdx].open = !CHAPTERS[bIdx].open;
+    renderNav();
+  }
+
+  function selectSubtopic(bIdx, sIdx) {
+    activeBabIdx = bIdx;
+    activeSubIdx = sIdx;
+    CHAPTERS[bIdx].open = true;
+    showTopic();
+  }
+
+  function renderNav() {
+    document.getElementById("nav-list").innerHTML = CHAPTERS.map((c, bIdx) => `
+      <div class="bab-group">
+        <button class="bab-btn ${c.open ? "open" : ""}" onclick="toggleBab(${bIdx})">
+          <span>${c.bab}</span>
+          <span class="arrow">▶</span>
+        </button>
+        <div class="sub-list ${c.open ? "open" : ""}">
+          ${c.subtopics.map((s, sIdx) => {
+            const isActive = bIdx === activeBabIdx && sIdx === activeSubIdx;
+            const isDone = done.includes(s.id);
+            return `<button class="nav-btn ${isActive ? "active" : ""}" onclick="selectSubtopic(${bIdx}, ${sIdx})">
+              ${isDone ? "✓ " : ""}${s.name}
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function toggleDone(id) {
+    const idx = done.indexOf(id);
+    if (idx < 0) done.push(id);
+    else done.splice(idx, 1);
+    try { localStorage.setItem("cq-learn-done", JSON.stringify(done)); } catch (e) {}
+    showTopic();
+    updateProgress();
+  }
+
+  function renderCards(items, isNote) {
+    if (!items || !items.length) {
+      return `<div class="res-card"><p>No ${isNote ? "notes" : "additional tools"} added yet for this sub-topic.</p></div>`;
+    }
+    return items.map(r => `
+      <div class="res-card ${isNote ? "note-card" : ""}">
+        <div>
+          <strong>${r.label}</strong>
+          <p>${r.desc}</p>
+        </div>
+        ${r.url
+          ? `<a class="${isNote ? "btn-primary" : "btn-outline"}" href="${r.url}" target="_blank" rel="noopener">${isNote ? "Open PDF / Slides ↗" : "Launch Tool ↗"}</a>`
+          : `<span style="font-size:12px;color:var(--muted)">Coming soon</span>`}
+      </div>
+    `).join("");
+  }
+
+  function showTopic() {
+    const bab = CHAPTERS[activeBabIdx];
+    const t = bab.subtopics[activeSubIdx];
+    const ytId = getYoutubeId(t.video);
+    const isDone = done.includes(t.id);
+
+    const videoHtml = ytId
+      ? `<div class="media-bar">
+           <span>🎥 Micro-Video Lesson</span>
+           <a href="${t.video}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+         </div>
+         <iframe class="media-frame" src="https://www.youtube.com/embed/${ytId}" title="${t.name} video" allowfullscreen></iframe>`
+      : `<div class="empty-media">Micro-video (&lt; 6 min) for <strong>${t.name}</strong> is coming soon.<br><span style="font-size:12px">Paste a YouTube link in the <code>video</code> field inside <code>CHAPTERS</code>.</span></div>`;
+
+    document.getElementById("main-content").innerHTML = `
+      <div class="content-head">
+        <div>
+          <div class="bab-tag">${bab.bab}</div>
+          <h2>${t.name}</h2>
+        </div>
+        <span class="xp-pill">Mission Reward: ${t.xp}</span>
+      </div>
+
+      <div class="briefing">
+        <strong>Mission Briefing</strong>
+        ${t.mission}
+      </div>
+
+      <div class="media-box">${videoHtml}</div>
+
+      <h3 class="section-title">Notes &amp; Lecture Slides</h3>
+      <div class="resources-grid">${renderCards(t.notes, true)}</div>
+
+      <h3 class="section-title">Additional Interactive Tools</h3>
+      <div class="resources-grid">${renderCards(t.tools, false)}</div>
+
+      <button class="btn-done ${isDone ? "completed" : ""}" onclick="toggleDone('${t.id}')">
+        ${isDone ? "✓ Marked as done (tap to undo)" : "Mark sub-topic as done"}
+      </button>
+    `;
+
+    renderNav();
+  }
+
+  updateProgress();
+  showTopic();
+</script>
+</body>
+</html>
