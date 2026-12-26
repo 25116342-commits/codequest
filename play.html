@@ -297,32 +297,10 @@
   </div>
 
 <script>
-  /* =====================================================================
-     EDIT ONLY THIS LIST TO ADD, REMOVE, OR UPDATE GAMES FOR ANY TOPIC!
-     =====================================================================
-     - topic:    Category tag (used for the filter buttons automatically)
-     - title:    Game/Mission name
-     - desc:     Short 1-sentence description
-     - platform: e.g. "Genially", "Wordwall", "Scratch", "Kahoot"
-     - xp:       XP reward shown on card
-     - embedUrl: Paste the iframe URL (src="...") here.
-                 If a site blocks iframes, set mode: "link" instead!
-     - mode:     "embed" (loads inside this page) OR "link" (opens new tab)
-  */
   const GAMES = [
     {
-      id: "m03",
-      topic: "Ch 1.3 Loops",
-      title: "Mission 03: Hackers Lockdown",
-      desc: "Break 3 repetition locks (for & while loops) to restore the frozen school server.",
-      platform: "Genially",
-      xp: "350 XP",
-      mode: "embed",
-      embedUrl: "https://view.genially.com/6b2fb24f11cb25295f5ef02b"
-    },
-    {
       id: "m01",
-      topic: "Ch 1.1 Algorithms",
+      topic: "Ch 1.2 Algorithm",
       title: "Flowchart Speed Sort",
       desc: "Match flowchart symbols and pseudocode rules against the clock.",
       platform: "Wordwall",
@@ -332,13 +310,23 @@
     },
     {
       id: "m02",
-      topic: "Ch 1.2 Selection",
-      title: "If-Else Logic Arena",
+      topic: "Ch 1.3 Pseudocode",
+      title: "Logic Arena",
       desc: "Test your branching conditions in a quick competitive review quiz.",
       platform: "Kahoot / Quizizz",
       xp: "200 XP",
       mode: "link",
       embedUrl: "https://quizizz.com"
+    },
+    {
+      id: "m03",
+      topic: "Ch 1.4 Control Structure",
+      title: "Mission: Servers Lockdown",
+      desc: "Break 3 repetition locks to restore the frozen school server.",
+      platform: "Genially",
+      xp: "350 XP",
+      mode: "embed",
+      embedUrl: "https://view.genially.com/6b2fb24f11cb25295f5ef02b"
     }
   ];
 
@@ -418,7 +406,7 @@
         </div>
       `;
     } else {
-      wrap.innerHTML = `<iframe src="${game.embedUrl}" allowfullscreen="true" loading="lazy"></iframe>`;
+      wrap.innerHTML = `<iframe src="${game.embedUrl}" allowfullscreen="true" allow="fullscreen" loading="lazy"></iframe>`;
     }
 
     document.getElementById("game-stage").scrollIntoView({ behavior: "smooth", block: "nearest" });
