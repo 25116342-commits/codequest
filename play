@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest KSSM - Play Hub</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-hover: #182342;
+    --border: #243255;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --success: #22c55e;
+    --gold: #facc15;
+    --danger: #ef4444;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #101935 0%, #172554 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Filter Pills */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .filter-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn:hover { color: var(--text); border-color: var(--accent); }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #07111f;
+    border-color: var(--accent);
+  }
+
+  /* Game Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    background: var(--panel-hover);
+    transform: translateY(-2px);
+  }
+
+  .card.active-game {
+    border-color: var(--success);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .topic-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    text-transform: uppercase;
+  }
+
+  .xp-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+  }
+
+  .card p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .meta {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .btn-play {
+    width: 100%;
+    background: var(--accent);
+    color: #07111f;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-play:hover { opacity: 0.9; }
+
+  /* Active Game Stage */
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #0e1529;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stage-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .stage-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .iframe-wrap {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* 16:9 responsive ratio */
+    background: #070b16;
+  }
+
+  .iframe-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .placeholder strong {
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Banner -->
+    <div class="header">
+      <div>
+        <div class="eyebrow">CodeQuest KSSM • Play Arcade</div>
+        <h1>Interactive Learning Missions</h1>
+        <p class="subtitle">Pick any topic below to launch its game right inside the page.</p>
+      </div>
+    </div>
+
+    <!-- Auto-Generated Topic Filters -->
+    <div class="filters" id="filters"></div>
+
+    <!-- Auto-Generated Game Cards -->
+    <div class="grid" id="game-grid"></div>
+
+    <!-- Live Game Embed Stage -->
+    <div class="stage" id="game-stage">
+      <div class="stage-bar">
+        <div class="stage-title" id="stage-title">Select a mission above to launch</div>
+        <div class="stage-actions">
+          <a class="btn-secondary" id="open-new-tab" href="#" target="_blank" rel="noopener" style="display:none;">Open Full Screen ↗</a>
+          <button class="btn-secondary" id="close-game" onclick="clearStage()" style="display:none;">Close Game</button>
+        </div>
+      </div>
+      <div class="iframe-wrap" id="iframe-wrap">
+        <div class="placeholder">
+          <strong>No mission loaded yet</strong>
+          <span>Click "Launch Game" on any card above to play it here.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* =====================================================================
+     EDIT ONLY THIS LIST TO ADD, REMOVE, OR UPDATE GAMES FOR ANY TOPIC!
+     =====================================================================
+     - topic:    Category tag (used for the filter buttons automatically)
+     - title:    Game/Mission name
+     - desc:     Short 1-sentence description
+     - platform: e.g. "Genially", "Wordwall", "Scratch", "Kahoot"
+     - xp:       XP reward shown on card
+     - embedUrl: Paste the iframe URL (src="...") here.
+                 If a site blocks iframes, set mode: "link" instead!
+     - mode:     "embed" (loads inside this page) OR "link" (opens new tab)
+  */
+  const GAMES = [
+    {
+      id: "m03",
+      topic: "Ch 1.3 Loops",
+      title: "Mission 03: Hackers Lockdown",
+      desc: "Break 3 repetition locks (for & while loops) to restore the frozen school server.",
+      platform: "Genially",
+      xp: "350 XP",
+      mode: "embed",
+      embedUrl: "YOUR_GENIALLY_EMBED_URL"
+    },
+    {
+      id: "m01",
+      topic: "Ch 1.1 Algorithms",
+      title: "Flowchart Speed Sort",
+      desc: "Match flowchart symbols and pseudocode rules against the clock.",
+      platform: "Wordwall",
+      xp: "150 XP",
+      mode: "embed",
+      embedUrl: "YOUR_WORDWALL_EMBED_URL"
+    },
+    {
+      id: "m02",
+      topic: "Ch 1.2 Selection",
+      title: "If-Else Logic Arena",
+      desc: "Test your branching conditions in a quick competitive review quiz.",
+      platform: "Kahoot / Quizizz",
+      xp: "200 XP",
+      mode: "link",
+      embedUrl: "https://quizizz.com"
+    }
+  ];
+
+  let activeTopic = "All";
+  let activeGameId = null;
+
+  function renderFilters() {
+    const topics = ["All", ...new Set(GAMES.map(g => g.topic))];
+    const container = document.getElementById("filters");
+    container.innerHTML = topics.map(t => `
+      <button class="filter-btn ${t === activeTopic ? "active" : ""}" onclick="setFilter('${t.replace(/'/g, "\\'")}')">
+        ${t}
+      </button>
+    `).join("");
+  }
+
+  function setFilter(topic) {
+    activeTopic = topic;
+    renderFilters();
+    renderGames();
+  }
+
+  function renderGames() {
+    const list = activeTopic === "All" ? GAMES : GAMES.filter(g => g.topic === activeTopic);
+    const grid = document.getElementById("game-grid");
+
+    grid.innerHTML = list.map(g => `
+      <div class="card ${g.id === activeGameId ? "active-game" : ""}">
+        <div>
+          <div class="card-top">
+            <span class="topic-tag">${g.topic}</span>
+            <span class="xp-badge">${g.xp}</span>
+          </div>
+          <h3>${g.title}</h3>
+          <p>${g.desc}</p>
+        </div>
+        <div>
+          <div class="meta">
+            <span>Platform: <strong>${g.platform}</strong></span>
+            <span>${g.mode === "link" ? "External" : "Embedded"}</span>
+          </div>
+          <button class="btn-play" onclick="launchGame('${g.id}')">
+            ${g.mode === "link" ? "Open Game ↗" : (g.id === activeGameId ? "Playing Now" : "Launch Game")}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function launchGame(id) {
+    const game = GAMES.find(g => g.id === id);
+    if (!game) return;
+
+    if (game.mode === "link") {
+      window.open(game.embedUrl, "_blank", "noopener");
+      return;
+    }
+
+    activeGameId = id;
+    renderGames();
+
+    const titleEl = document.getElementById("stage-title");
+    const openLink = document.getElementById("open-new-tab");
+    const closeBtn = document.getElementById("close-game");
+    const wrap = document.getElementById("iframe-wrap");
+
+    titleEl.textContent = `${game.title} (${game.platform})`;
+    openLink.href = game.embedUrl;
+    openLink.style.display = "inline-block";
+    closeBtn.style.display = "inline-block";
+
+    if (!game.embedUrl || game.embedUrl.startsWith("YOUR_")) {
+      wrap.innerHTML = `
+        <div class="placeholder">
+          <strong>Paste your ${game.platform} embed URL</strong>
+          <span>Replace <code>${game.embedUrl}</code> inside the <code>GAMES</code> list to load <em>${game.title}</em> here.</span>
+        </div>
+      `;
+    } else {
+      wrap.innerHTML = `<iframe src="${game.embedUrl}" allowfullscreen="true" loading="lazy"></iframe>`;
+    }
+
+    document.getElementById("game-stage").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function clearStage() {
+    activeGameId = null;
+    renderGames();
+    document.getElementById("stage-title").textContent = "Select a mission above to launch";
+    document.getElementById("open-new-tab").style.display = "none";
+    document.getElementById("close-game").style.display = "none";
+    document.getElementById("iframe-wrap").innerHTML = `
+      <div class="placeholder">
+        <strong>No mission loaded yet</strong>
+        <span>Click "Launch Game" on any card above to play it here.</span>
+      </div>
+    `;
+  }
+
+  renderFilters();
+  renderGames();
+</script>
+</body>
+</html>
